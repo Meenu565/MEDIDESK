@@ -16,7 +16,10 @@ router.put('/profile', auth, [check('name', 'Name is required').not().isEmpty()]
 // @route   PUT api/users/change-password
 router.put('/change-password', auth, [
     check('oldPassword', 'Old password is required').exists(),
-    check('newPassword', 'Please enter a new password with 6 or more characters').isLength({ min: 6 })
+    // --- NEW PASSWORD COMPLEXITY VALIDATION ---
+    check('newPassword', 'New password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character')
+      .isLength({ min: 8 })
+      .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/),
 ], userController.changePassword);
 
 // @route   GET api/users/:id

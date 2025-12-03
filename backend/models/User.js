@@ -10,6 +10,19 @@ const UserSchema = new mongoose.Schema({
     default: 'patient',
   },
   register_date: { type: Date, default: Date.now },
+
+  // --- NEW FIELDS ---
+  // For Patients
+  dateOfBirth: { 
+    type: Date,
+  },
+  // For Doctors
+  specialization: {
+    type: String, // e.g., 'Cardiology', 'Dermatology'
+  },
+  licenseNumber: {
+    type: String, // Medical License / Registration ID
+  }
 });
 
 module.exports = mongoose.model('User', UserSchema);

@@ -1,25 +1,17 @@
 const express = require('express');
 const connectDB = require('./config/db');
 const cors = require('cors');
-const rateLimit = require('express-rate-limit'); // <-- IMPORT RATE LIMITER
 require('dotenv').config();
 
 const app = express();
 
-// Connect to Database
-connectDB();
+// --- CRITICAL FIX ---
+// Only connect to the database if we are NOT in a test environment
+if (process.env.NODE_ENV !== 'test') {
+  connectDB();
+}
+// --- END FIX ---
 
-// --- SECURITY: Apply Rate Limiting to Auth routes ---
-const authLimiter = rateLimit({
-	windowMs: 15 * 60 * 1000, // 15 minutes
-	max: 10, // Limit each IP to 10 requests per windowMs
-	standardHeaders: true,
-	legacyHeaders: false,
-    message: 'Too many login attempts from this IP, please try again after 15 minutes',
-});
-
-app.use('/api/auth', authLimiter); // Apply the limiter to all routes in authRoutes.js
-// --- END SECURITY ---
 
 // Initialize Middleware
 app.use(cors());
@@ -38,4 +30,10 @@ app.get('/', (req, res) => res.send('MediDesk API is Running'));
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => console.log(`Backend server started on port ${PORT}`));
+if (process.env.NODE_ENV !== 'test') {
+    app.listen(PORT, () => console.log(`Backend server started on port ${PORT}`));
+}
+
+// Export the app for testing purposes
+module.exports = app;
+

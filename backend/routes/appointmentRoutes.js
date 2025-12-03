@@ -14,7 +14,14 @@ router.post(
     auth,
     [
       check('doctorId', 'Doctor is required').not().isEmpty(),
-      check('date', 'Date is required').isISO8601().toDate(),
+      check('date', 'Date is required').isISO8601().toDate()
+        // --- NEW CUSTOM VALIDATION ---
+        .custom((value) => {
+            if (new Date(value) <= new Date()) {
+                throw new Error('Appointment date and time must be in the future.');
+            }
+            return true;
+        }),
       check('reason', 'Reason for appointment is required').not().isEmpty(),
     ],
   ],
